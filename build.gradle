@@ -1,8 +1,7 @@
 plugins {
-    id 'maven-publish'
-    id 'fabric-loom' version '1.15.3'
-    id 'babric-loom-extension' version '1.14.1'
-    id "com.modrinth.minotaur" version "2.+"
+    id "maven-publish"
+    id "fabric-loom" version "1.19.4"
+    id "babric-loom-extension" version "1.19.1"
 }
 
 version = property("mod_version")
@@ -13,55 +12,66 @@ base {
 }
 
 java {
+    // Makes sure that Gradle is using Java 25 as that is required by Fabric Loom
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
+
+    // Sets the language level in IntelliJ to Java 17
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+
+    // Produces a sources jar alongside the build jar
+    withSourcesJar()
 }
 
 loom {
     if (project.hasProperty("accesswidener_name") && project.accesswidener_name.length() > 0) {
         accessWidenerPath = file("src/main/resources/${project.accesswidener_name}.accesswidener")
     }
-    mixin {
-        useLegacyMixinAp = false
+
+    runs.configureEach {
+        jvmArguments.add("-Xmx1G")
+        preferGradleTask = false
     }
 }
 
 repositories {
-    // Used for Babric Loom Extensions
-    maven {
-        name = "Babric"
-        url = "https://maven.glass-launcher.net/babric"
-    }
-
-    // Used for many dependencies
-    maven {
-        name = "Glass Releases"
-        url = "https://maven.glass-launcher.net/releases"
-    }
-
-    // Used for Snapshots
-    maven {
-        name = "Glass Snapshots"
-        url = "https://maven.glass-launcher.net/snapshots"
-    }
-
     // NyaRepo
     maven {
         name = "NyaRepo"
         url = "https://maven.fildand.cz/releases"
     }
 
-    // Used for a StationAPI dependency.
+    // MeowRepo
+    // Mirrors NyaRepo, does not have any geographic restrictions
+    maven {
+        name = "MeowRepo"
+        url = "https://maven.danygames2014.net/releases"
+    }
+
+    // Used for Babric Loom and Intermediary
+    maven {
+        name = "Babric"
+        url = "https://maven.glass-launcher.net/babric"
+    }
+
+    // Glass Maven Releases
+    maven {
+        name = "Glass Releases"
+        url = "https://maven.glass-launcher.net/releases"
+    }
+
+    // Glass Maven Snapshots
+    maven {
+        name = "Glass Snapshots"
+        url = "https://maven.glass-launcher.net/snapshots"
+    }
+
+    // Used for a net.jodah.typetools (StationAPI dependency)
     maven {
         name = "Froge Maven"
         url = "https://maven.minecraftforge.net/"
-    }
-
-    // Used for projects that do not have a maven repository, but do have a GitHub repository with working build scripts.
-    maven {
-        name = "Jitpack"
-        url = "https://jitpack.io"
     }
 
     // Modrinth Maven
@@ -78,7 +88,17 @@ repositories {
         }
     }
 
+    // Maven Central
     mavenCentral()
+
+    // Used for projects that do not have a maven repository, but do have a GitHub repository with working build scripts.
+    maven {
+        name = "Jitpack"
+        url = "https://jitpack.io"
+    }
+
+    // Maven Local
+    mavenLocal()
 }
 
 dependencies {
@@ -86,8 +106,8 @@ dependencies {
     mappings "net.glasslauncher:biny:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    implementation "org.slf4j:slf4j-api:1.8.0-beta4"
-    implementation "org.apache.logging.log4j:log4j-slf4j18-impl:2.17.2"
+    implementation "org.slf4j:slf4j-api:2.0.20"
+    implementation "org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1"
     implementation "me.carleslc:Simple-Yaml:1.8.4"
 
     modImplementation("net.modificationstation:StationAPI:${project.stapi_version}") {
@@ -124,62 +144,17 @@ dependencies {
         }
     }
 
-    if (project.hasProperty("spawneggs_version")) {
-        modImplementation("net.danygames2014:spawneggs:${project.spawneggs_version}") {
-            transitive = false
-        }
-    }
-
     if (project.hasProperty("bhcreative_version")) {
         modImplementation("maven.modrinth:bh-creative:${project.bhcreative_version}-b1.7.3") {
             transitive = false
         }
     }
 
-    if (project.hasProperty("accessoryapi_version")) {
-        modImplementation("maven.modrinth:accessory-api:${project.accessoryapi_version}") {
-            transitive = false
-        }
-    }
-
-    if (project.hasProperty("whatsthis_version")) {
-        modImplementation("net.danygames2014:WhatsThis:${project.whatsthis_version}") {
-            transitive = false
-        }
-    }
-
-    if (project.hasProperty("nyalib_version")) {
-        modImplementation("net.danygames2014:NyaLib:${project.nyalib_version}")
-    }
-
-    if (project.hasProperty("uniwrench_version")) {
-        modImplementation("net.danygames2014:UniWrench:${project.uniwrench_version}") {
-            transitive = false
-        }
-    }
-
-    if (project.hasProperty("debugutilities_version")) {
-        modImplementation("net.danygames2014:DebugUtilities:${project.debugutilities_version}")
-    }
-
-    if (project.hasProperty("retroauth_version")) {
-        modRuntimeOnly("maven.modrinth:retroauth:${project.retroauth_version}-b1.7.3") {
-            transitive = false
-        }
-    }
-
-    if (project.hasProperty("unitweaks_version")) {
-        modImplementation("maven.modrinth:unitweaks:${project.unitweaks_version}-b1.7.3") {
-            transitive = false
-        }
-    }
-
-    modImplementation("maven.modrinth:3d-dropped-item-stationapi:1.4-b1.7.3")
-    modImplementation("maven.modrinth:farnutil:3.4-babric-b1.7.3")
-
     modRuntimeOnly("maven.modrinth:fast-stapi-intro:2.0.0-b1.7.3") {
         transitive = false
     }
+
+    modImplementation("maven.modrinth:farnutil:3.8-babric-b1.7.3")
 }
 
 processResources {
@@ -204,12 +179,29 @@ tasks.withType(Test).configureEach {
     failOnNoDiscoveredTests = false
 }
 
-java {
-    withSourcesJar()
-}
-
 jar {
     from("LICENSE") {
         rename { "${it}_" + base.archivesName.get() }
+    }
+}
+
+configurations {
+    transitiveImplementation
+    modImplementation.extendsFrom transitiveImplementation
+}
+
+// Maven Publishing
+publishing {
+    repositories {
+        mavenLocal()
+    }
+
+    publications {
+        create("mavenJava", MavenPublication) {
+            //noinspection GrUnresolvedAccess
+            artifactId = base.archivesName.get()
+            //noinspection GroovyAssignabilityCheck, GrUnresolvedAccess
+            from components.java
+        }
     }
 }

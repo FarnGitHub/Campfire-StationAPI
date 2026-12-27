@@ -20,9 +20,8 @@ import net.minecraft.world.World;
 
 import java.util.Random;
 
-public class CampFireBlockEntity extends BlockEntity implements Inventory
-{
-    private ItemStack[] cooking_food = new ItemStack[4];
+public class CampFireBlockEntity extends BlockEntity implements Inventory {
+    public ItemStack[] cooking_food = new ItemStack[4];
     private int[] cookingDuration = new int[cooking_food.length];
     private final int cookingTimeLimit = CampFireStationAPI.getCookingFinishedTime();
 
@@ -79,37 +78,6 @@ public class CampFireBlockEntity extends BlockEntity implements Inventory
             }
         }
         return false;
-    }
-
-    //For server to client
-    public void writeNbtLite(NbtCompound nbt) {
-        super.writeNbt(nbt);
-        NbtList list = new NbtList();
-
-        for(int var3 = 0; var3 < this.cooking_food.length; ++var3) {
-            if (this.cooking_food[var3] != null) {
-                NbtCompound nbtCom = new NbtCompound();
-                nbtCom.putByte("Slot", (byte)var3);
-                this.cooking_food[var3].writeNbt(nbtCom);
-                list.add(nbtCom);
-            }
-        }
-        nbt.put("Items", list);
-    }
-
-    //For server to client
-    public void readNbtLite(NbtCompound nbt) {
-        super.readNbt(nbt);
-        NbtList list = nbt.getList("Items");
-        this.cooking_food = new ItemStack[this.size()];
-
-        for(int index = 0; index < list.size(); ++index) {
-            NbtCompound nbtCom = (NbtCompound)list.get(index);
-            byte slot = nbtCom.getByte("Slot");
-            if (slot >= 0 && slot < this.cooking_food.length) {
-                this.cooking_food[slot] = new ItemStack(nbtCom);
-            }
-        }
     }
 
     //vanilla staff

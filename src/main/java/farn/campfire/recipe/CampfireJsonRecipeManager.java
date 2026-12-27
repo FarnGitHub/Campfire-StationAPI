@@ -57,8 +57,8 @@ public class CampfireJsonRecipeManager {
         public ItemData output;
     }
 
-    public static int identifierToItemId(String n) {
-        Optional<Item> item = ItemRegistry.INSTANCE.getOrEmpty(Identifier.of(n));
-        return item.map(itemBase -> itemBase.id).orElse(0);
+    public static int identifierToItemId(String id) {
+        return ItemRegistry.INSTANCE.getOrEmpty(Identifier.of(id)).
+                map(item -> item.id).orElse(0);
     }
 }

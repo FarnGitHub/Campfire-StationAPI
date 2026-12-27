@@ -2,6 +2,7 @@ package farn.campfire.block;
 
 import farn.campfire.CampFireStationAPI;
 import farn.campfire.block_entity.CampFireBlockEntity;
+import farn.farn_util.api.block.FarnUtilsBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
@@ -32,6 +33,7 @@ public class CampFireBlock extends TemplateBlockWithEntity {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.4375F, 1.0F);
         this.textureId = CampFireStationAPI.campfire_log;
         this.setLuminance(1.0F);
+        FarnUtilsBlock.setUseNeighboursBrightness(this.id, true);
     }
 
     public Box getCollisionShape(World world, int x, int y, int z) {
