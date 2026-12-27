@@ -61,21 +61,18 @@ public class CampFireBlock extends TemplateBlockWithEntity {
 
     @Override
     public boolean onUse(World world, int x, int y, int z, PlayerEntity player) {
-        if(!world.isRemote) {
-            CampFireBlockEntity campfireEntity = (CampFireBlockEntity) world.getBlockEntity(x, y, z);
-            if(campfireEntity.insertFood(player.inventory.getSelectedItem()))
-                player.inventory.removeStack(player.inventory.selectedSlot, 1);
-            else
-                return false;
-        }
-        return true;
+        if(world.getBlockEntity(x, y, z) instanceof CampFireBlockEntity campfire &&
+           campfire.insertFood(player.inventory.getSelectedItem())
+        ) {
+            player.inventory.removeStack(player.inventory.selectedSlot, 1);
+            return true;
+        } else return false;
     }
 
     @Override
     public void onBreak(World world, int x, int y, int z) {
-        if(!world.isRemote) {
+        if(!world.isRemote && world.getBlockEntity(x, y, z) instanceof CampFireBlockEntity campFire) {
             Random random = world.random;
-            CampFireBlockEntity campFire = (CampFireBlockEntity)world.getBlockEntity(x, y, z);
 
             for(int index = 0; index < campFire.size(); ++index) {
                 ItemStack stack = campFire.getStack(index);
@@ -112,9 +109,11 @@ public class CampFireBlock extends TemplateBlockWithEntity {
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext context) {
-        Direction direction = context.getHorizontalPlayerFacing().rotateClockwise(Direction.Axis.Y);
-
-        return getDefaultState().with(Properties.HORIZONTAL_FACING, direction);
+        return getDefaultState().with(
+                Properties.HORIZONTAL_FACING,
+                context.getHorizontalPlayerFacing()
+                .rotateClockwise(Direction.Axis.Y)
+        );
     }
 
     @Override

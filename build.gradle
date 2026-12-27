@@ -154,7 +154,7 @@ dependencies {
         transitive = false
     }
 
-    modImplementation("maven.modrinth:farnutil:3.8-babric-b1.7.3")
+    modImplementation("maven.modrinth:farnutil:3.8.1-babric-b1.7.3")
 }
 
 processResources {
