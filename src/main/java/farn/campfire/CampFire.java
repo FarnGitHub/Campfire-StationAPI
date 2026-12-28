@@ -1,25 +1,21 @@
 package farn.campfire;
 
 import farn.campfire.block.CampFireBlock;
-import farn.campfire.block_entity.CampFireBlockEntity;
-import farn.campfire.block_entity.CampFireBlockEntityRenderer;
+import farn.campfire.block.entity.CampFireBlockEntity;
+import farn.campfire.block.entity.CampFireBlockEntityRenderer;
 import farn.campfire.listener.CampFireGlassConfig;
 import farn.campfire.packet.CampfireUpdatePacket;
 import farn.campfire.recipe.CampfireJsonRecipeManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.loader.api.FabricLoader;
+import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.MinecraftServer;
 import net.modificationstation.stationapi.api.client.event.block.entity.BlockEntityRendererRegisterEvent;
-import net.modificationstation.stationapi.api.client.event.texture.TextureRegisterEvent;
-import net.modificationstation.stationapi.api.client.texture.atlas.Atlases;
-import net.modificationstation.stationapi.api.client.texture.atlas.ExpandableAtlas;
 import net.modificationstation.stationapi.api.event.block.entity.BlockEntityRegisterEvent;
 import net.modificationstation.stationapi.api.event.init.InitFinishedEvent;
 import net.modificationstation.stationapi.api.event.network.packet.PacketRegisterEvent;
@@ -35,38 +31,26 @@ import net.modificationstation.stationapi.api.util.Null;
 import org.apache.logging.log4j.Logger;
 
 @SuppressWarnings("unused")
-public class CampFireStationAPI {
+public class CampFire {
     @Entrypoint.Namespace
     public static Namespace NAMESPACE = Null.get();
 
     @Entrypoint.Logger
     public static Logger LOGGER = Null.get();
 
-    public static int campfire_fire = 0;
-    public static int campfire_log = 0;
-    public static int campfire_log_lit = 0;
-    public static Block campfire_block;
+    @ConfigRoot(value="campfire_config", visibleName="Campfire Configuration")
+    public static final CampFireGlassConfig CONFIG = new CampFireGlassConfig();
 
-    public static boolean hasGCAPI = false;
-
-    @Environment(EnvType.CLIENT)
-    @EventListener
-    public void registerTextures(TextureRegisterEvent event) {
-        ExpandableAtlas terrainAtlas = Atlases.getTerrain();
-        campfire_fire = terrainAtlas.addTexture(NAMESPACE.id("block/campfire_fire")).index;
-        campfire_log = terrainAtlas.addTexture(NAMESPACE.id("block/campfire_log")).index;
-        campfire_log_lit = terrainAtlas.addTexture(NAMESPACE.id("block/campfire_log_lit")).index;
-    }
+    public static Block CAMPFIRE;
 
     @EventListener
     public void readJsonRecipe(InitFinishedEvent event) {
-        hasGCAPI = FabricLoader.getInstance().isModLoaded("gcapi3");
         CampfireJsonRecipeManager.readAll();
     }
 
     @EventListener
     public void registerBlocks(BlockRegistryEvent event) {
-        campfire_block = new CampFireBlock(NAMESPACE.id("campfire"), Material.WOOD).setTranslationKey(NAMESPACE, "camp_fire").setSoundGroup(Block.WOOD_SOUND_GROUP).setHardness(0.5F);
+        CAMPFIRE = new CampFireBlock(NAMESPACE.id("campfire"), Material.WOOD).setTranslationKey(NAMESPACE, "camp_fire").setSoundGroup(Block.WOOD_SOUND_GROUP).setHardness(0.5F);
     }
 
     @EventListener
@@ -74,14 +58,14 @@ public class CampFireStationAPI {
         RecipeRegisterEvent.Vanilla type = RecipeRegisterEvent.Vanilla.fromType(event.recipeId);
 
         if(type == RecipeRegisterEvent.Vanilla.CRAFTING_SHAPED) {
-            CraftingRegistry.addShapedRecipe(new ItemStack(campfire_block),
+            CraftingRegistry.addShapedRecipe(new ItemStack(CAMPFIRE),
                     " s ",
                             "scs",
                             "lll",
                     's', Item.STICK,
                     'c', new ItemStack(Item.COAL, 1, 1),
                     'l', Block.LOG);
-            CraftingRegistry.addShapedRecipe(new ItemStack(campfire_block),
+            CraftingRegistry.addShapedRecipe(new ItemStack(CAMPFIRE),
                     " s ",
                             "scs",
                             "lll",
@@ -121,25 +105,5 @@ public class CampFireStationAPI {
                     campfire.setStack(index, null);
             }
         }
-    }
-
-    @SuppressWarnings("deprecation")
-    @Environment(EnvType.SERVER)
-    public static MinecraftServer getServer() {
-         return (MinecraftServer)FabricLoader.getInstance().getGameInstance();
-    }
-
-    public static int getCookingFinishedTime() {
-        if(hasGCAPI) {
-            return CampFireGlassConfig.instance.cookDuration;
-        }
-        return 600;
-    }
-
-    public static boolean shouldRenderSmoke() {
-        if(hasGCAPI) {
-            return CampFireGlassConfig.instance.smoke;
-        }
-        return true;
     }
 }

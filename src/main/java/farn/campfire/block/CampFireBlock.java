@@ -1,14 +1,12 @@
 package farn.campfire.block;
 
-import farn.campfire.CampFireStationAPI;
-import farn.campfire.block_entity.CampFireBlockEntity;
+import farn.campfire.CampFire;
+import farn.campfire.block.entity.CampFireBlockEntity;
 import farn.farn_util.api.block.FarnUtilsBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -31,7 +29,6 @@ public class CampFireBlock extends TemplateBlockWithEntity {
     public CampFireBlock(Identifier identifier, Material material) {
         super(identifier, material);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.4375F, 1.0F);
-        this.textureId = CampFireStationAPI.campfire_log;
         this.setLuminance(1.0F);
         FarnUtilsBlock.setUseNeighboursBrightness(this.id, true);
     }
@@ -118,6 +115,8 @@ public class CampFireBlock extends TemplateBlockWithEntity {
 
     @Override
     public List<ItemStack> getDropList(World world, int x, int y, int z, BlockState state, int meta) {
-        return List.of(new ItemStack(Item.COAL.id, 2, 1));
+        return CampFire.CONFIG.dropCoal ?
+                List.of(new ItemStack(Item.COAL.id, 2, 1)) :
+                super.getDropList(world, x, y, z, state, meta);
     }
 }

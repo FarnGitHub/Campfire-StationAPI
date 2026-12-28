@@ -1,6 +1,6 @@
 package farn.campfire.listener;
 
-import farn.campfire.CampFireStationAPI;
+import farn.campfire.CampFire;
 import net.mine_diver.unsafeevents.listener.EventListener;
 import net.minecraft.item.ItemStack;
 import paulevs.bhcreative.listeners.VanillaTabListener;
@@ -11,6 +11,6 @@ public class CampFireBHCreative {
     @SuppressWarnings("unused")
     @EventListener
     public void registerCampfire(TabRegistryEvent event) {
-        VanillaTabListener.tabOtherBlocks.addItem(new ItemStack(CampFireStationAPI.campfire_block));
+        VanillaTabListener.tabOtherBlocks.addItem(new ItemStack(CampFire.CAMPFIRE));
     }
 }

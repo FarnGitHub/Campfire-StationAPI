@@ -1,6 +1,6 @@
-package farn.campfire.block_entity;
+package farn.campfire.block.entity;
 
-import farn.campfire.CampFireStationAPI;
+import farn.campfire.CampFire;
 import farn.campfire.packet.CampfireUpdatePacket;
 import farn.campfire.particle.CampfireSmokeEffect;
 import farn.campfire.recipe.CampFireRecipeManager;
@@ -16,26 +16,36 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.world.World;
+import net.modificationstation.stationapi.api.network.packet.PacketHelper;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 public class CampFireBlockEntity extends BlockEntity implements Inventory {
-    public ItemStack[] cooking_food = new ItemStack[4];
+    private ItemStack[] cooking_food = new ItemStack[this.size()];
     private int[] cookingDuration = new int[cooking_food.length];
-    private final int cookingTimeLimit = CampFireStationAPI.getCookingFinishedTime();
+    private final int cookingTimeLimit = CampFire.CONFIG.cookDuration;
 
-    private final boolean isServer = FabricLoader.getInstance().getEnvironmentType().equals(EnvType.SERVER);
+    private static final boolean isServer = FabricLoader.getInstance().getEnvironmentType().equals(EnvType.SERVER);
 
+    public ItemStack[] getCookingFoods() {
+        return cooking_food;
+    }
+
+    public void setStackBulk(ItemStack[] stacks) {
+        if(stacks.length != cooking_food.length)
+            stacks = Arrays.copyOf(stacks, cooking_food.length);
+        this.cooking_food = stacks;
+    }
 
     //called when item is finished cooking
     public void finishCookedFood(int slotIndex) {
         if(cooking_food[slotIndex] != null) {
             ItemStack stack = CampFireRecipeManager.getResultFor(cooking_food[slotIndex]);
-            if(stack == null)
-                stack = cooking_food[slotIndex];
-            dropItem(stack.copy(), world, x,y,z);
-            removeStack(slotIndex, 1);
+            if(stack == null) stack = cooking_food[slotIndex];
+            this.dropItem(stack.copy());
+            this.removeStack(slotIndex, 1);
             cookingDuration[slotIndex] = 0;
         }
     }
@@ -51,10 +61,8 @@ public class CampFireBlockEntity extends BlockEntity implements Inventory {
     }
 
     //normal item drooped
-    public static void dropItem(ItemStack stack, World world, int x, int y, int z)
-    {
-        if (stack != null && stack.count > 0)
-        {
+    public void dropItem(ItemStack stack) {
+        if (stack != null && stack.count > 0) {
             Random rand = world.random;
             ItemEntity entityitem = new ItemEntity(world, x + rand.nextDouble() * 0.75 + 0.125, y + rand.nextDouble() * 0.375 + 0.5, z, stack);
 
@@ -121,19 +129,18 @@ public class CampFireBlockEntity extends BlockEntity implements Inventory {
     @Override
     public ItemStack removeStack(int slot, int amount) {
         if (this.cooking_food[slot] != null) {
+            ItemStack stack;
             if (this.cooking_food[slot].count <= amount) {
-                ItemStack stack = this.cooking_food[slot];
+                stack = this.cooking_food[slot];
                 this.cooking_food[slot] = null;
-                markDirty();
-                return stack;
             } else {
-                ItemStack stack = this.cooking_food[slot].split(amount);
+                stack = this.cooking_food[slot].split(amount);
                 if (this.cooking_food[slot].count == 0) {
                     this.cooking_food[slot] = null;
                 }
-                markDirty();
-                return stack;
             }
+            markDirty();
+            return stack;
         } else {
             return null;
         }
@@ -152,6 +159,7 @@ public class CampFireBlockEntity extends BlockEntity implements Inventory {
         }
         markDirty();
     }
+
 
     @Override
     public String getName() {
@@ -185,26 +193,24 @@ public class CampFireBlockEntity extends BlockEntity implements Inventory {
             }
         }
 
-        if(!isServer && CampFireStationAPI.shouldRenderSmoke()) {
+        if(!isServer && CampFire.CONFIG.smoke) {
             renderParticle();
         }
     }
 
-    @Environment(EnvType.SERVER)
     public void markDirty() {
         super.markDirty();
-        if(world != null)
-            CampFireStationAPI.getServer().
-                    playerManager.sendToAround
-                            (x,y,z,
-                            64,
-                            world.dimension.id,
-                            createUpdatePacket());
+        if(isServer && this.world != null)
+            //noinspection unchecked
+            for(PlayerEntity player : (List<PlayerEntity>)this.world.players)
+                if(player.dimensionId == this.world.dimension.id &&
+                   player.getSquaredDistance(this.x, this.y, this.z) <= 4096.0)
+                    PacketHelper.sendTo(player, this.createUpdatePacket());
     }
 
     @Override
     public int size() {
-        return this.cooking_food.length;
+        return 4;
     }
 
     @Override

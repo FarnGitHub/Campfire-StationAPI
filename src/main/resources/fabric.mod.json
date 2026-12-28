@@ -13,10 +13,10 @@
   "environment": "*",
   "entrypoints": {
     "stationapi:event_bus": [
-      "farn.campfire.CampFireStationAPI"
+      "farn.campfire.CampFire"
     ],
     "gcapi3": [
-      "farn.campfire.listener.CampFireGlassConfig"
+      "farn.campfire.CampFire"
     ],
     "bhcreative:event_bus": [
       "farn.campfire.listener.CampFireBHCreative"

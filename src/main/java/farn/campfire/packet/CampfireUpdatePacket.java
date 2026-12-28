@@ -1,9 +1,10 @@
 package farn.campfire.packet;
 
-import farn.campfire.CampFireStationAPI;
-import farn.campfire.block_entity.CampFireBlockEntity;
+import farn.campfire.CampFire;
+import farn.campfire.block.entity.CampFireBlockEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -12,7 +13,6 @@ import net.minecraft.network.packet.Packet;
 import net.modificationstation.stationapi.api.entity.player.PlayerHelper;
 import net.modificationstation.stationapi.api.network.packet.ManagedPacket;
 import net.modificationstation.stationapi.api.network.packet.PacketType;
-import net.modificationstation.stationapi.api.util.SideUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
@@ -20,7 +20,7 @@ import java.io.*;
 public class CampfireUpdatePacket extends Packet implements ManagedPacket<CampfireUpdatePacket> {
 
     int x,y,z;
-    public ItemStack[] stack = new ItemStack[4];
+    public ItemStack[] cooking_food = new ItemStack[4];
     public static final PacketType<CampfireUpdatePacket> TYPE = PacketType.builder(true, false, CampfireUpdatePacket::new).build();
 
     public CampfireUpdatePacket() {
@@ -33,7 +33,7 @@ public class CampfireUpdatePacket extends Packet implements ManagedPacket<Campfi
         this.x = te.x;
         this.y = te.y;
         this.z = te.z;
-        this.stack = te.cooking_food;
+        this.cooking_food = te.getCookingFoods();
     }
 
     @Override
@@ -46,8 +46,8 @@ public class CampfireUpdatePacket extends Packet implements ManagedPacket<Campfi
                if(stream.readBoolean()) {
                    NbtCompound data = new NbtCompound();
                    data.read(stream);
-                   stack[slot] = new ItemStack(data);
-               } else stack[slot] = null;
+                   cooking_food[slot] = new ItemStack(data);
+               } else cooking_food[slot] = null;
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -60,12 +60,10 @@ public class CampfireUpdatePacket extends Packet implements ManagedPacket<Campfi
             stream.writeInt(x);
             stream.writeInt(y);
             stream.writeInt(z);
-            for(int slot = 0; slot < 4; slot++) {
-                ItemStack item = stack[slot];
-                if(item != null) {
+            for (ItemStack item : cooking_food) {
+                if (item != null) {
                     stream.writeBoolean(true);
-                    item.writeNbt(new NbtCompound())
-                        .write(stream);
+                    item.writeNbt(new NbtCompound()).write(stream);
                 } else stream.writeBoolean(false);
             }
         } catch (Exception e) {
@@ -75,7 +73,9 @@ public class CampfireUpdatePacket extends Packet implements ManagedPacket<Campfi
 
     @Override
     public void apply(NetworkHandler networkHandler) {
-        SideUtil.run(() -> handleClient(networkHandler),()->{});
+        if(FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+            this.handleClient(networkHandler);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -83,9 +83,9 @@ public class CampfireUpdatePacket extends Packet implements ManagedPacket<Campfi
         try {
             PlayerEntity player = PlayerHelper.getPlayerFromPacketHandler(networkHandler);
             if(player.world.getBlockEntity(x,y,z) instanceof CampFireBlockEntity campFire)
-                campFire.cooking_food = this.stack;
+                campFire.setStackBulk(this.cooking_food);
         } catch (Exception e){
-            CampFireStationAPI.LOGGER.info(e);
+            CampFire.LOGGER.info(e);
         }
 
     }
