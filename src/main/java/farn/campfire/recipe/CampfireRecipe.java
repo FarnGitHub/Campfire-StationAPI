@@ -4,37 +4,37 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.modificationstation.stationapi.api.tag.TagKey;
 
-public abstract class CampfireRecipe<T> {
-    T input;
-    ItemStack output;
+public interface CampfireRecipe {
 
-    public CampfireRecipe(T input, ItemStack output) {
-        this.input = input;
-        this.output = output;
-    }
+    ItemStack getResult(ItemStack inputStack);
 
-    abstract boolean matches(ItemStack inputStack);
+    class TagRecipe implements CampfireRecipe {
+        private final TagKey<Item> input;
+        private final ItemStack output;
 
-    public static class TagRecipe extends CampfireRecipe<TagKey<Item>> {
         public TagRecipe(TagKey<Item> input, ItemStack output) {
-            super(input, output);
+            this.input = input;
+            this.output = output;
         }
 
         @Override
-        boolean matches(ItemStack inputStack) {
-            return inputStack.isIn(this.input);
+        public ItemStack getResult(ItemStack inputStack) {
+            return inputStack.isIn(this.input) ? this.output : null;
         }
     }
 
-    public static class ItemStackRecipe extends CampfireRecipe<ItemStack> {
+    class ItemStackRecipe implements CampfireRecipe {
+        private final ItemStack input;
+        private final ItemStack output;
 
         public ItemStackRecipe(ItemStack input, ItemStack output) {
-            super(input, output);
+            this.input = input;
+            this.output = output;
         }
 
         @Override
-        boolean matches(ItemStack inputStack) {
-            return inputStack.equals(this.input);
+        public ItemStack getResult(ItemStack inputStack) {
+            return inputStack.equals(this.input) ? this.output : null;
         }
     }
 }
