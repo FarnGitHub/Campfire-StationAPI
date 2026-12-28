@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " s ",
+    "scs",
+    "lll"
+  ],
+  "key": {
+    "s": {
+      "tag": "c:sticks/wooden"
+    },
+    "c": {
+      "tag": "c:coals"
+    },
+    "l": {
+      "tag": "c:logs"
+    }
+  },
+  "result": {
+    "item": "campfire:campfire",
+    "count": 1
+  }
+}

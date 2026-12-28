@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "campfire",
   "version": "${version}",
-  "name": "Campfire Block",
+  "name": "Campfire",
   "description": "This mod add Campfire Block. It is mostly identical to how it work in 1.14",
   "authors": [
     "farnfarn02",
