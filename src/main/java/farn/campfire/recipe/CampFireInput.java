@@ -6,6 +6,7 @@ import net.modificationstation.stationapi.api.registry.ItemRegistry;
 import net.modificationstation.stationapi.api.tag.TagKey;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public interface CampFireInput {
@@ -51,7 +52,7 @@ public interface CampFireInput {
 
         @Override
         public List<ItemStack> getInputs() {
-            return List.of(item);
+            return Collections.singletonList(item);
         }
 
     }

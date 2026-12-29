@@ -1,15 +1,16 @@
 package farn.campfire.listener.ami;
 
 import farn.campfire.CampFire;
+import farn.campfire.recipe.CampFireInput;
 import farn.campfire.recipe.CampFireRecipeManager;
 import net.glasslauncher.mods.alwaysmoreitems.api.*;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.modificationstation.stationapi.api.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class CampfireAMI implements ModPluginProvider {
     public static final Identifier ID = CampFire.NAMESPACE.id("campfire_ami");
@@ -39,15 +40,8 @@ public class CampfireAMI implements ModPluginProvider {
     public void register(ModRegistry registry) {
         CampFireRecipeManager.init();
         registry.addRecipeHandlers(new CampfireRecipeHandler());
-        registry.addRecipes(
-                CampFireRecipeManager
-                .getRecipes()
-                .entrySet()
-                .stream()
-                .map(CampfireRecipe::new)
-                .toList()
-        );
         registry.addRecipeCategories(new CampfireRecipeCategory());
+        registry.addRecipes(allPossibleRecipe());
     }
 
     @Override
@@ -57,18 +51,24 @@ public class CampfireAMI implements ModPluginProvider {
 
     @Override
     public SyncableRecipe deserializeRecipe(NbtCompound recipe) {
+        ItemStack input = new ItemStack(recipe.getCompound("input"));
         ItemStack output = new ItemStack(recipe.getCompound("output"));
-        List<ItemStack> inputs = new ArrayList<>();
-        NbtList inputsTag = recipe.getList("inputs");
-        for(int i = 0; i < inputsTag.size(); ++i) {
-            NbtCompound inputCom = (NbtCompound) inputsTag.get(i);
-            inputs.add(new ItemStack(inputCom));
-        }
-        return new CampfireRecipe(inputs, output);
+        return new CampfireRecipe(input, output);
     }
 
     @Override
     public void updateBlacklist(AMIHelpers amiHelpers) {
 
+    }
+
+    private static List<CampfireRecipe> allPossibleRecipe() {
+        List<CampfireRecipe> recipes = new ArrayList<>();
+        for(Map.Entry<CampFireInput, ItemStack> entry : CampFireRecipeManager.getRecipes().entrySet()) {
+            ItemStack output = entry.getValue();
+            for(ItemStack input : entry.getKey().getInputs()) {
+                recipes.add(new CampfireRecipe(input, output));
+            }
+        }
+        return recipes;
     }
 }
