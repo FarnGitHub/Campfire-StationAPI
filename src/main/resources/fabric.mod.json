@@ -20,6 +20,9 @@
     ],
     "bhcreative:event_bus": [
       "farn.campfire.listener.CampFireBHCreative"
+    ],
+    "alwaysmoreitems:plugin": [
+      "farn.campfire.listener.ami.CampfireAMI"
     ]
   },
   "accessWidener": "campfire.accessWidener",

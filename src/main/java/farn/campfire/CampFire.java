@@ -5,7 +5,7 @@ import farn.campfire.block.entity.CampFireBlockEntity;
 import farn.campfire.block.entity.CampFireBlockEntityRenderer;
 import farn.campfire.listener.CampFireGlassConfig;
 import farn.campfire.packet.CampfireUpdatePacket;
-import farn.campfire.recipe.CampfireJsonRecipeManager;
+import farn.campfire.recipe.CampFireRecipeManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.glasslauncher.mods.gcapi3.api.ConfigRoot;
@@ -13,6 +13,9 @@ import net.mine_diver.unsafeevents.listener.EventListener;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.modificationstation.stationapi.api.client.event.block.entity.BlockEntityRendererRegisterEvent;
+import net.modificationstation.stationapi.api.client.event.texture.TextureRegisterEvent;
+import net.modificationstation.stationapi.api.client.texture.Sprite;
+import net.modificationstation.stationapi.api.client.texture.atlas.Atlases;
 import net.modificationstation.stationapi.api.event.block.entity.BlockEntityRegisterEvent;
 import net.modificationstation.stationapi.api.event.init.InitFinishedEvent;
 import net.modificationstation.stationapi.api.event.network.packet.PacketRegisterEvent;
@@ -36,10 +39,11 @@ public class CampFire {
     public static final CampFireGlassConfig CONFIG = new CampFireGlassConfig();
 
     public static Block CAMPFIRE;
+    public static Sprite CAMPFIRE_ICON;
 
     @EventListener
     public void readCampfireJsonRecipe(InitFinishedEvent event) {
-        CampfireJsonRecipeManager.readAll();
+        CampFireRecipeManager.init();
     }
 
     @EventListener
@@ -55,6 +59,12 @@ public class CampFire {
     @EventListener
     public void registerPacket(PacketRegisterEvent event) {
         Registry.register(PacketTypeRegistry.INSTANCE, NAMESPACE.id("campfire_client"), CampfireUpdatePacket.TYPE);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @EventListener
+    public void registerTexture(TextureRegisterEvent event) {
+        CAMPFIRE_ICON = Atlases.getGuiItems().addTexture(NAMESPACE.id("item/campfire_item")).getSprite();
     }
 
     @Environment(EnvType.CLIENT)
