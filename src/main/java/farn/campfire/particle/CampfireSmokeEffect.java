@@ -14,19 +14,10 @@ import org.lwjgl.opengl.GL14;
 
 @Environment(EnvType.CLIENT)
 public class CampfireSmokeEffect extends Particle implements ParticleDisableQuadDraw {
-    public static final int TEXTURE_COUNT = 12;
-    public static final String[] TEXTURES = new String[TEXTURE_COUNT];
-    static
-    {
-        for (int i = 0; i < TEXTURE_COUNT; i++)
-            TEXTURES[i] = "/assets/campfire/particle/big_smoke_" + i + ".png";
-    }
-
     protected final int texIndex;
     private float particleAlpha = 0.65F;
 
-    public CampfireSmokeEffect(World world, int x, int y, int z)
-    {
+    public CampfireSmokeEffect(World world, int x, int y, int z) {
         super(world, x, y, z, 0.0F, 0.0F, 0.0F);
         this.setPosition(x + 0.5 + (random.nextDouble() / 3.0 * (random.nextBoolean() ? 1 : -1)),
                 y + random.nextDouble() + random.nextDouble(),
@@ -36,15 +27,12 @@ public class CampfireSmokeEffect extends Particle implements ParticleDisableQuad
         this.gravityStrength = 0.000003F;
         this.velocityY = 0.075 + this.random.nextFloat() / 500.0F;
         this.noClip = false;
-
         this.maxParticleAge = random.nextInt(50) + 80;
-
-        this.texIndex = random.nextInt(TEXTURE_COUNT);
+        this.texIndex = random.nextInt(12);
     }
 
     @Override
-    public void render(Tessellator tess, float partialTicks, float rotX, float rotXZ, float rotZ, float rotYZ, float rotXY)
-    {
+    public void render(Tessellator tess, float partialTicks, float rotX, float rotXZ, float rotZ, float rotYZ, float rotXY) {
         LivingEntity view = Minecraft.INSTANCE.camera;
         double interpX = view.lastTickX + (view.x - view.lastTickX) * partialTicks;
         double interpY = view.lastTickY + (view.y - view.lastTickY) * partialTicks;
@@ -58,7 +46,7 @@ public class CampfireSmokeEffect extends Particle implements ParticleDisableQuad
         GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
         GL11.glEnable(GL11.GL_ALPHA_TEST);
         GL11.glAlphaFunc(GL11.GL_GREATER, 0.003921569F);
-        GL11.glBindTexture(GL11.GL_TEXTURE_2D, Minecraft.INSTANCE.textureManager.getTextureId(TEXTURES[this.texIndex % TEXTURES.length]));
+        GL11.glBindTexture(GL11.GL_TEXTURE_2D, Minecraft.INSTANCE.textureManager.getTextureId("/assets/campfire/particle/big_smoke_" + texIndex + ".png"));
         tess.startQuads();
         tess.color(red * light, green * light, blue * light, particleAlpha);
         tess.vertex(partialPosX - rotX * scalePar - rotYZ * scalePar, partialPosY - rotXZ * scalePar, partialPosZ - rotZ * scalePar - rotXY * scalePar, 1, 1);
@@ -71,14 +59,12 @@ public class CampfireSmokeEffect extends Particle implements ParticleDisableQuad
     }
 
     @Override
-    public int getGroup()
-    {
+    public int getGroup() {
         return 3;
     }
 
     @Override
-    public void tick()
-    {
+    public void tick() {
         this.prevX = this.x;
         this.prevY = this.y;
         this.prevZ = this.z;
